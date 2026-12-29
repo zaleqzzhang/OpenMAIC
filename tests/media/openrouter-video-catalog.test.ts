@@ -161,10 +161,10 @@ describe('OpenRouter video submissions', () => {
     expect(result).toMatchObject({ width: 720, height: 1680 });
   });
 
-  it('keeps old defaults on a gateway without a catalog endpoint', async () => {
+  it('uses the legacy defaults on a gateway without a catalog endpoint', async () => {
     send.mockResolvedValueOnce(new Response(null, { status: 404 }));
     await generate('private/model');
-    expect(submitted[0]).toMatchObject({ duration: 4, resolution: '480p', aspect_ratio: '16:9' });
+    expect(submitted[0]).toMatchObject({ duration: 4, resolution: '720p', aspect_ratio: '16:9' });
   });
 
   async function generateWithTrack(width: number, height: number, durationMs: number) {
@@ -209,9 +209,9 @@ describe('OpenRouter video submissions', () => {
     { duration: 0 },
     { duration: 3, aspectRatio: '2:1', resolution: '8k' },
     { duration: -1, aspectRatio: 'adaptive', resolution: '4k' },
-  ])('keeps the old defaults for an unlisted model with %j', async (options) => {
+  ])('uses the legacy defaults for an unlisted model with %j', async (options) => {
     await generate('private/model', options);
-    expect(submitted[0]).toMatchObject({ duration: 4, resolution: '480p', aspect_ratio: '16:9' });
+    expect(submitted[0]).toMatchObject({ duration: 4, resolution: '720p', aspect_ratio: '16:9' });
   });
 
   it('preserves supported values for an unlisted model', async () => {

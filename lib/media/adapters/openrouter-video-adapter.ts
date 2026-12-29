@@ -245,10 +245,12 @@ export async function generateWithOpenRouterVideo(
         jobId,
         options.signal,
       );
-      // Poll responses may omit the id; keep the one we submitted with.
+      // A poll response may omit the id or report another one (a proxy that
+      // encodes its own job id on submit and answers with the upstream id);
+      // the content endpoint is keyed by the id we submitted with.
       return resolveJob(
         mediaFetchFor(config),
-        { ...job, id: job.id || jobId },
+        { ...job, id: jobId },
         baseUrl,
         config.apiKey,
         options,

@@ -140,6 +140,44 @@ describe('OpenRouter video adapter', () => {
     });
   });
 
+  it('downloads with the submitted job id when a poll reports another id', async () => {
+    vi.useFakeTimers();
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        calls.push(url);
+        if (url.endsWith('/videos')) {
+          return jsonResponse({ id: 'proxy-job-1', status: 'in_progress' }, 202);
+        }
+        if (url.endsWith('/videos/proxy-job-1')) {
+          // A proxy that answers with the upstream id; its content endpoint is
+          // still keyed by the id it issued on submit.
+          return jsonResponse({ id: 'upstream-1', status: 'completed' });
+        }
+        if (url.endsWith('/videos/proxy-job-1/content?index=0')) {
+          return new Response(new Uint8Array([9]), {
+            status: 200,
+            headers: { 'content-type': 'video/mp4' },
+          });
+        }
+        return new Response('not found', { status: 404 });
+      }),
+    );
+
+    const promise = generateWithOpenRouterVideo(
+      { providerId: 'openrouter-video', apiKey: 'k', model: 'private/model' },
+      { prompt: 'a lake', aspectRatio: '16:9' },
+    );
+    await vi.advanceTimersByTimeAsync(10_000);
+    const result = await promise;
+
+    expect(result.url).toBe(`data:video/mp4;base64,${Buffer.from([9]).toString('base64')}`);
+    expect(calls.at(-1)).toBe(
+      'https://openrouter.ai/api/v1/videos/proxy-job-1/content?index=0',
+    );
+  });
+
   it('fails fast when the job reports a terminal failure', async () => {
     vi.useFakeTimers();
     vi.stubGlobal(

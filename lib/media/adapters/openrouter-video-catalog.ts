@@ -18,7 +18,7 @@ const UNLISTED_MODEL: VideoOptionChoices = {
   aspectRatios: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'],
   resolutions: ['480p', '720p', '1080p'],
   durations: { values: [4, 5, 6, 8, 10] },
-  defaults: { aspectRatio: '16:9', resolution: '480p', duration: 4 },
+  defaults: { aspectRatio: '16:9', resolution: '720p', duration: 4 },
 };
 
 // Only the public, credential-free list is shared. A gateway can have its own
